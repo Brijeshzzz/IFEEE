@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFEEE | Indian Federation for Engineering Education Excellence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Playfair Display for Old Money/Prestige look, Lato for clean body text -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-navy: #002147;
+            --rich-gold: #C5A059;
+            --soft-cream: #F9F7F2;
+            --text-dark: #1a1a1a;
+            --text-light: #555555;
+        }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            color: var(--text-dark);
+            line-height: 1.7;
+            background-color: var(--soft-cream);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4; /* Subtle effect */
+            pointer-events: none;
+        }
+
+        h1, h2, h3, h4, h5, h6, .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- Old Money Styling --- */
+        .federation-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-padding {
+            padding: 6rem 0;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--soft-cream); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-navy); 
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--rich-gold); 
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 0.85rem 2rem;
+            font-weight: 400;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            font-family: 'Lato', sans-serif;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-navy);
+            color: var(--rich-gold);
+            border: 1px solid var(--primary-navy);
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 0%;
+            background-color: var(--rich-gold);
+            transition: all 0.3s;
+            z-index: -1;
+        }
+        
+        .btn-primary:hover {
+            color: var(--primary-navy);
+            border-color: var(--rich-gold);
+        }
+        
+        .btn-primary:hover::after {
+            height: 100%;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-navy);
+            border: 1px solid var(--primary-navy);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-navy);
+            color: var(--rich-gold);
+        }
+
+        /* Cards */
+        .pillar-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            height: 100%;
+            border: 1px solid #e5e5e5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pillar-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--primary-navy);
+            transition: height 0.3s ease;
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 33, 71, 0.15);
+            border-color: transparent;
+        }
+
+        .pillar-card:hover::before {
+            height: 0%; /* Retract side border */
+        }
+        
+        .pillar-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 4px;
+            background: var(--rich-gold);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .pillar-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* --- Advanced Scroll Animations --- */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .reveal-scale.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* Stagger delays */
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+        .delay-400 { transition-delay: 0.4s; }
+        .delay-500 { transition-delay: 0.5s; }
+
+        /* Navbar Scrolled State */
+        .nav-scrolled {
+            background: rgba(249, 247, 242, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding-top: 0.5rem !important;
+            padding-bottom: 0.5rem !important;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Interactive Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Top Bar -->
+    <div class="bg-[#002147] text-[#C5A059] py-3 text-xs tracking-widest uppercase border-b border-[#C5A059] relative z-50">
+        <div class="federation-container flex justify-between items-center">
+            <span>Official Consortium for Engineering Education Excellence</span>
+            <div class="space-x-6">
+                <a href="#" class="hover:text-white transition">Contact Secretariat</a>
+                <a href="#" class="hover:text-white transition">Member Access</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-[#F9F7F2] sticky top-0 z-40 transition-all duration-500 border-b border-transparent" id="navbar">
+        <div class="federation-container py-6 flex justify-between items-center transition-all duration-500">
+            <div class="flex items-center space-x-4 group cursor-pointer">
+                <!-- Classical Logo Mark -->
+                <div class="h-12 w-12 border-2 border-[#002147] flex items-center justify-center text-[#002147] font-serif font-bold text-2xl group-hover:bg-[#002147] group-hover:text-[#C5A059] transition duration-500">
+                    I
+                </div>
+                <div>
+                    <span class="block text-2xl font-bold text-[#002147] serif-font leading-none transition-colors group-hover:text-[#C5A059]">IFEEE</span>
+                    <span class="block text-[0.6rem] font-bold text-[#C5A059] uppercase tracking-[0.2em] mt-1 group-hover:text-[#002147]">Est. Excellence</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-10 font-medium text-xs uppercase tracking-widest text-[#002147]">
+                <a href="#" class="hover:text-[#C5A059] transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1px] after:bg-[#C5A059] hover:after:w-full after:transition-all">About</a>
+                <a href="#pillars" class="hover:text-[#C5A059] transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1px] after:bg-[#C5A059] hover:after:w-full after:transition-all">Strategic Pillars</a>
+                <a href="#nep" class="hover:text-[#C5A059] transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1px] after:bg-[#C5A059] hover:after:w-full after:transition-all">NEP 2020</a>
+                <a href="#global" class="hover:text-[#C5A059] transition relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1px] after:bg-[#C5A059] hover:after:w-full after:transition-all">Global</a>
+                <a href="#" class="btn btn-primary ml-4">Join Federation</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section relative min-h-[90vh] flex items-center bg-transparent overflow-hidden">
+        
+        <div class="federation-container relative grid md:grid-cols-2 gap-16 items-center z-10">
+            <div class="reveal-up">
+                <div class="inline-block border-b border-[#C5A059] pb-1 mb-6">
+                    <h5 class="text-[#002147] font-bold uppercase tracking-[0.2em] text-xs">National Strategic Platform</h5>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold text-[#002147] mb-8 leading-[1.1] serif-font">
+                    Advancing <br> <span class="italic text-[#C5A059]">Engineering</span> <br> Excellence
+                </h1>
+                <p class="text-lg text-gray-600 mb-10 max-w-lg font-light border-l-2 border-[#C5A059] pl-6">
+                    A consortium dedicated to global alignment, sustainable innovation, and the strategic implementation of NEP 2020.
+                </p>
+                <div class="flex flex-wrap gap-6">
+                    <a href="#" class="btn btn-primary">Explore The Vision</a>
+                    <a href="#" class="btn btn-outline">Membership Inquiry</a>
+                </div>
+            </div>
+            
+            <div class="hidden md:block relative reveal-scale delay-200">
+                <!-- Decorative Frame -->
+                <div class="absolute -top-6 -left-6 w-full h-full border border-[#C5A059] opacity-30 transform translate-x-4 translate-y-4"></div>
+                <div class="bg-white/90 backdrop-blur-sm p-12 shadow-2xl relative z-10 border-t-4 border-[#002147]">
+                    <i class="fas fa-quote-left text-4xl text-[#C5A059] mb-6 opacity-50"></i>
+                    <p class="text-2xl serif-font text-[#002147] italic mb-8 leading-relaxed">
+                        "IFEEE acts as the vital bridge between Academia, Industry, and Government, ensuring India's engineering talent meets global benchmarks."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="h-[1px] w-12 bg-[#C5A059] mr-4"></div>
+                        <span class="uppercase tracking-widest text-xs font-bold text-gray-500">Strategic Mandate</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Down Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center animate-bounce">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-[#002147] mb-2">Scroll</span>
+            <div class="w-[1px] h-12 bg-[#C5A059]"></div>
+        </div>
+    </header>
+
+    <!-- About Snapshot -->
+    <section class="section-padding bg-white relative z-10 shadow-[0_-20px_40px_rgba(0,0,0,0.02)]">
+        <div class="federation-container">
+            <div class="max-w-4xl mx-auto text-center reveal-up">
+                <h2 class="text-4xl font-bold text-[#002147] mb-8 serif-font">The Federation</h2>
+                <div class="w-24 h-1 bg-[#C5A059] mx-auto mb-10"></div>
+                <p class="text-gray-700 text-2xl leading-relaxed font-light font-serif italic">
+                    "Transforming India's engineering landscape through structured excellence."
+                </p>
+                <p class="text-gray-600 mt-6 leading-relaxed">
+                    IFEEE connects academic leaders, industry experts, and government bodies to foster innovation, sustainability, and international mobility.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Strategic Pillars -->
+    <section id="pillars" class="section-padding bg-transparent relative z-10">
+        <div class="federation-container">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 border-b border-[#C5A059]/30 pb-8 reveal-up">
+                <div>
+                    <h5 class="text-[#C5A059] uppercase tracking-widest font-bold text-xs mb-2">Core Mandate</h5>
+                    <h2 class="text-4xl font-bold text-[#002147] serif-font">Strategic Pillars</h2>
+                </div>
+                <p class="text-gray-500 text-sm mt-4 md:mt-0 max-w-xs text-right">
+                    Seven pillars defining the future of engineering education.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <!-- Pillar Cards with Staggered Animation -->
+                <div class="pillar-card reveal-up delay-100">
+                    <div class="text-[#C5A059] text-3xl mb-4"><i class="fas fa-university"></i></div>
+                    <h3 class="text-xl font-bold text-[#002147] mb-3 serif-font">Excellence in Education</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Benchmarking academic standards to global Ivy League levels.</p>
+                </div>
+
+                <div class="pillar-card reveal-up delay-200">
+                    <div class="text-[#C5A059] text-3xl mb-4"><i class="fas fa-globe-asia"></i></div>
+                    <h3 class="text-xl font-bold text-[#002147] mb-3 serif-font">Global Mobility</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Facilitating student exchange, credit transfers, and joint degrees.</p>
+                </div>
+
+                <div class="pillar-card reveal-up delay-300">
+                    <div class="text-[#C5A059] text-3xl mb-4"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <h3 class="text-xl font-bold text-[#002147] mb-3 serif-font">Leadership Development</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Capacity building for Vice Chancellors, Deans, and Faculty.</p>
+                </div>
+
+                <div class="pillar-card reveal-up delay-400">
+                    <div class="text-[#C5A059] text-3xl mb-4"><i class="fas fa-certificate"></i></div>
+                    <h3 class="text-xl font-bold text-[#002147] mb-3 serif-font">Accreditation Advisory</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Supporting OBE implementation and Washington Accord alignment.</p>
+                </div>
+
+                <div class="pillar-card reveal-up delay-100">
+                    <div class="text-[#C5A059] text-3xl mb-4"><i class="fas fa-leaf"></i></div>
+                    <h3 class="text-xl font-bold text-[#002147] mb-3 serif-font">Sustainability & SDGs</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Integrating UN Sustainable Development Goals into curriculum.</p>
+                </div>
+
+                <div class="pillar-card reveal-up delay-200">
+                    <div class="text-[#C5A059] text-3xl mb-4"><i class="fas fa-rocket"></i></div>
+                    <h3 class="text-xl font-bold text-[#002147] mb-3 serif-font">Innovation Readiness</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Driving Industry 4.0, AI, and advanced manufacturing skills.</p>
+                </div>
+
+                <div class="pillar-card md:col-span-2 lg:col-span-2 reveal-scale delay-300 bg-[#002147] border-none group relative overflow-hidden">
+                    <div class="absolute inset-0 bg-[#C5A059] opacity-0 group-hover:opacity-10 transition duration-500"></div>
+                    <div class="text-white text-3xl mb-4"><i class="fas fa-user-graduate"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3 serif-font">Student Empowerment</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed mb-6">Ensuring competency-based evaluation, holistic development, and career readiness for the modern engineer.</p>
+                    <a href="#" class="text-[#C5A059] text-xs uppercase tracking-widest font-bold group-hover:text-white transition">Read Policy <i class="fas fa-arrow-right ml-2 group-hover:translate-x-2 transition-transform"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEP 2020 Implementation -->
+    <section id="nep" class="section-padding bg-white overflow-hidden relative z-10">
+        <div class="federation-container flex flex-col md:flex-row items-stretch gap-16">
+            <div class="md:w-1/2 reveal-left">
+                <div class="inline-block border-l-4 border-[#C5A059] pl-4 mb-6">
+                    <h5 class="text-gray-500 uppercase tracking-widest text-xs font-bold">Policy Framework</h5>
+                </div>
+                <h2 class="text-4xl font-bold text-[#002147] mb-8 serif-font">NEP 2020 <br> Implementation</h2>
+                <p class="text-gray-700 mb-8 text-lg leading-relaxed font-light">
+                    IFEEE actively supports the National Education Policy 2020 by guiding institutions through the transition from content-based to competency-based education. We facilitate the adoption of the Academic Bank of Credits and multidisciplinary flexibility.
+                </p>
+                <a href="#" class="btn btn-outline">View Implementation Guide</a>
+            </div>
+            
+            <div class="md:w-1/2 relative reveal-right delay-200">
+                <div class="absolute inset-0 bg-[#F9F7F2] -z-10 transform translate-x-4 translate-y-4"></div>
+                <div class="bg-[#002147] text-white p-12 h-full flex flex-col justify-center shadow-xl">
+                    <h4 class="font-bold text-[#C5A059] mb-8 serif-font text-2xl">Focus Areas</h4>
+                    <ul class="space-y-6">
+                        <li class="flex items-center group">
+                            <span class="w-8 h-[1px] bg-white/30 mr-4 group-hover:w-12 group-hover:bg-[#C5A059] transition-all duration-300"></span>
+                            <span class="text-lg font-light tracking-wide group-hover:translate-x-2 transition-transform">Quality Reform</span>
+                        </li>
+                        <li class="flex items-center group">
+                            <span class="w-8 h-[1px] bg-white/30 mr-4 group-hover:w-12 group-hover:bg-[#C5A059] transition-all duration-300"></span>
+                            <span class="text-lg font-light tracking-wide group-hover:translate-x-2 transition-transform">Multidisciplinary Flexibility</span>
+                        </li>
+                        <li class="flex items-center group">
+                            <span class="w-8 h-[1px] bg-white/30 mr-4 group-hover:w-12 group-hover:bg-[#C5A059] transition-all duration-300"></span>
+                            <span class="text-lg font-light tracking-wide group-hover:translate-x-2 transition-transform">Skill Development</span>
+                        </li>
+                        <li class="flex items-center group">
+                            <span class="w-8 h-[1px] bg-white/30 mr-4 group-hover:w-12 group-hover:bg-[#C5A059] transition-all duration-300"></span>
+                            <span class="text-lg font-light tracking-wide group-hover:translate-x-2 transition-transform">Internationalization</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global Alignment -->
+    <section id="global" class="py-32 bg-[#002147] text-white relative overflow-hidden z-10">
+        <!-- Background decorative fade -->
+        <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-[#002147] to-[#00152e] z-0"></div>
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#002147] via-[#C5A059] to-[#002147] z-10"></div>
+        
+        <div class="federation-container text-center relative z-10 reveal-scale">
+            <h2 class="text-4xl font-bold mb-4 serif-font">Global Alignment</h2>
+            <p class="text-[#C5A059] mb-20 text-xs uppercase tracking-[0.3em] font-bold">Benchmarks & Standards</p>
+            
+            <div class="flex flex-wrap justify-center gap-16 md:gap-32">
+                <!-- Typography-based Logos for clean look -->
+                <div class="text-center group cursor-pointer reveal-up delay-100">
+                    <div class="text-5xl font-bold mb-2 group-hover:text-[#C5A059] transition duration-300 serif-font">ABET</div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-widest group-hover:text-white transition">Alignment</div>
+                </div>
+                <div class="text-center group cursor-pointer reveal-up delay-200">
+                    <div class="text-5xl font-bold mb-2 group-hover:text-[#C5A059] transition duration-300 serif-font">IFEES</div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-widest group-hover:text-white transition">Global Engineering</div>
+                </div>
+                <div class="text-center group cursor-pointer reveal-up delay-300">
+                    <div class="text-5xl font-bold mb-2 group-hover:text-[#C5A059] transition duration-300 serif-font">GEDC</div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-widest group-hover:text-white transition">Deans Council</div>
+                </div>
+                <div class="text-center group cursor-pointer reveal-up delay-400">
+                    <div class="text-5xl font-bold mb-2 group-hover:text-[#C5A059] transition duration-300 serif-font">UNESCO</div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-widest group-hover:text-white transition">Sustainable Goals</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-24 bg-[#F9F7F2] text-center border-t border-gray-200 relative z-10">
+        <div class="federation-container reveal-scale">
+            <div class="inline-block p-6 border border-[#C5A059] rounded-full mb-8 hover:bg-[#C5A059] hover:text-white transition duration-500">
+                <i class="fas fa-handshake text-3xl text-[#002147] hover:text-white"></i>
+            </div>
+            <h2 class="text-5xl font-bold text-[#002147] mb-6 serif-font">Join the National Movement</h2>
+            <p class="text-gray-600 mb-10 max-w-2xl mx-auto text-lg font-light">
+                Connect with vice chancellors, deans, industry partners, and global agencies to shape the future of engineering.
+            </p>
+            <a href="#" class="btn btn-primary px-10 py-4 text-sm">Become a Member</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#0b1c2e] text-white pt-20 pb-10 text-sm border-t-4 border-[#C5A059] relative z-20">
+        <div class="federation-container grid md:grid-cols-4 gap-12 mb-16">
+            <div class="col-span-1 md:col-span-2 reveal-up">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="h-8 w-8 bg-white flex items-center justify-center text-[#002147] font-bold font-serif">I</div>
+                    <span class="text-2xl font-bold serif-font tracking-wide">IFEEE</span>
+                </div>
+                <p class="text-gray-400 max-w-sm mb-8 font-light leading-relaxed">
+                    A national federation strengthening engineering education in India through global alignment, accreditation support, and sustainability integration.
+                </p>
+                <div class="flex space-x-6 text-[#C5A059]">
+                    <a href="#" class="hover:text-white transition transform hover:scale-110"><i class="fab fa-linkedin fa-lg"></i></a>
+                    <a href="#" class="hover:text-white transition transform hover:scale-110"><i class="fab fa-twitter fa-lg"></i></a>
+                    <a href="#" class="hover:text-white transition transform hover:scale-110"><i class="fab fa-facebook fa-lg"></i></a>
+                </div>
+            </div>
+            
+            <div class="reveal-up delay-100">
+                <h4 class="font-bold text-white mb-6 uppercase text-xs tracking-[0.2em] border-b border-gray-700 pb-2 inline-block">Quick Links</h4>
+                <ul class="space-y-4 text-gray-400 font-light">
+                    <li><a href="#" class="hover:text-[#C5A059] transition flex items-center"><span class="w-0 overflow-hidden transition-all duration-300 hover:w-2 mr-0 hover:mr-1">></span> About Us</a></li>
+                    <li><a href="#" class="hover:text-[#C5A059] transition flex items-center"><span class="w-0 overflow-hidden transition-all duration-300 hover:w-2 mr-0 hover:mr-1">></span> Membership</a></li>
+                    <li><a href="#" class="hover:text-[#C5A059] transition flex items-center"><span class="w-0 overflow-hidden transition-all duration-300 hover:w-2 mr-0 hover:mr-1">></span> Events</a></li>
+                    <li><a href="#" class="hover:text-[#C5A059] transition flex items-center"><span class="w-0 overflow-hidden transition-all duration-300 hover:w-2 mr-0 hover:mr-1">></span> Publications</a></li>
+                </ul>
+            </div>
+
+            <div class="reveal-up delay-200">
+                <h4 class="font-bold text-white mb-6 uppercase text-xs tracking-[0.2em] border-b border-gray-700 pb-2 inline-block">Secretariat</h4>
+                <ul class="space-y-4 text-gray-400 font-light">
+                    <li class="flex items-start"><i class="far fa-envelope mt-1 mr-3 text-[#C5A059]"></i> secretariat@ifeee.in</li>
+                    <li class="flex items-start"><i class="fas fa-map-marker-alt mt-1 mr-3 text-[#C5A059]"></i> New Delhi, India</li>
+                </ul>
+            </div>
+        </div>
+        <div class="federation-container border-t border-gray-800 pt-8 text-center text-gray-500 text-xs uppercase tracking-widest">
+            &copy; 2026 Indian Federation for Engineering Education Excellence.
+        </div>
+    </footer>
+
+    <!-- Interactive Background Script & Animations -->
+    <script>
+        // --- 1. Canvas Particle Background ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function initCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+            const particleCount = Math.floor(width * height / 15000); // Density based on screen size
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.2,
+                    vy: (Math.random() - 0.5) * 0.2,
+                    size: Math.random() * 2,
+                    opacity: Math.random() * 0.5
+                });
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#C5A059'; // Gold color particles
+
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Wrap around screen
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.globalAlpha = p.opacity;
+                ctx.fill();
+            });
+            
+            // Connect particles (Constellation effect)
+            ctx.strokeStyle = '#002147'; // Navy connections
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 100) {
+                        ctx.globalAlpha = 1 - (dist / 100);
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(drawParticles);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        drawParticles();
+
+        // --- 2. Scroll Animations & Navbar ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const navbar = document.getElementById('navbar');
+            
+            // Navbar Scroll Effect
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('nav-scrolled');
+                } else {
+                    navbar.classList.remove('nav-scrolled');
+                }
+            });
+
+            // Intersection Observer for Scroll Reveals
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 // Trigger when 15% visible
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, observerOptions);
+
+            const revealElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right, .reveal-scale');
+            revealElements.forEach(el => observer.observe(el));
+        });
+    </script>
+
+</body>
+</html>
